@@ -30,11 +30,24 @@ public class ClienteServiceImpl implements ClienteService {
     @Override
     @Transactional(readOnly = true)
     public List<ClienteResponse> obtenerClientes(
-            Usuario usuario
+            Usuario usuario,
+            boolean incluirInactivos
     ) {
 
-        return clienteRepository
-                .findByUsuarioAndActivoTrueOrderByNombreAsc(usuario)
+        List<Cliente> clientes;
+
+        if (incluirInactivos) {
+
+            clientes = clienteRepository
+                    .findByUsuarioOrderByNombreAsc(usuario);
+
+        } else {
+
+            clientes = clienteRepository
+                    .findByUsuarioAndActivoTrueOrderByNombreAsc(usuario);
+        }
+
+        return clientes
                 .stream()
                 .map(ClienteMapper::toResponse)
                 .toList();
@@ -183,6 +196,35 @@ public class ClienteServiceImpl implements ClienteService {
         clienteRepository.save(cliente);
     }
 
+    @Override
+    @Transactional
+    public ClienteResponse reactivarCliente(
+            Usuario usuario,
+            Long clienteId
+    ) {
+
+        Cliente cliente =
+                buscarClienteDelUsuario(
+                        clienteId,
+                        usuario
+                );
+
+        // Si ya está activo, devolvemos el cliente
+        // sin realizar modificaciones innecesarias.
+
+        if (Boolean.TRUE.equals(cliente.isActivo())) {
+
+            return ClienteMapper.toResponse(cliente);
+        }
+
+        cliente.setActivo(true);
+
+        Cliente guardado =
+                clienteRepository.saveAndFlush(cliente);
+
+        return ClienteMapper.toResponse(guardado);
+    }
+
     private Cliente buscarClienteDelUsuario(
             Long clienteId,
             Usuario usuario
@@ -202,6 +244,7 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     private String limpiar(String valor) {
+
         return valor.trim();
     }
 

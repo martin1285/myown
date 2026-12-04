@@ -10,7 +10,16 @@ import com.nocta.myown.entity.Usuario;
 
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
-    List<Cliente> findByUsuarioAndActivoTrueOrderByNombreAsc(Usuario usuario);
+    List<Cliente> findByUsuarioAndActivoTrueOrderByNombreAsc(
+            Usuario usuario
+    );
 
-    Optional<Cliente> findByIdAndUsuario(Long id, Usuario usuario);
+    List<Cliente> findByUsuarioOrderByNombreAsc(
+            Usuario usuario
+    );
+
+    Optional<Cliente> findByIdAndUsuario(
+            Long id,
+            Usuario usuario
+    );
 }

@@ -9,7 +9,10 @@ import com.nocta.myown.response.ClienteResponse;
 
 public interface ClienteService {
 
-    List<ClienteResponse> obtenerClientes(Usuario usuario);
+    List<ClienteResponse> obtenerClientes(
+            Usuario usuario,
+            boolean incluirInactivos
+    );
 
     ClienteResponse obtenerCliente(
             Usuario usuario,
@@ -28,6 +31,11 @@ public interface ClienteService {
     );
 
     void desactivarCliente(
+            Usuario usuario,
+            Long clienteId
+    );
+
+    ClienteResponse reactivarCliente(
             Usuario usuario,
             Long clienteId
     );
