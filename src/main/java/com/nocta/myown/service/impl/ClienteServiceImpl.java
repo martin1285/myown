@@ -1,5 +1,6 @@
 package com.nocta.myown.service.impl;
 
+
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -15,16 +16,23 @@ import com.nocta.myown.request.ActualizarClienteRequest;
 import com.nocta.myown.request.CrearClienteRequest;
 import com.nocta.myown.response.ClienteResponse;
 import com.nocta.myown.service.ClienteService;
+import com.nocta.myown.service.PhoneNumberService;
 
 @Service
 public class ClienteServiceImpl implements ClienteService {
 
     private final ClienteRepository clienteRepository;
 
+    private final PhoneNumberService phoneNumberService;
+
     public ClienteServiceImpl(
-            ClienteRepository clienteRepository
+            ClienteRepository clienteRepository,
+            PhoneNumberService phoneNumberService
     ) {
+
         this.clienteRepository = clienteRepository;
+
+        this.phoneNumberService = phoneNumberService;
     }
 
     @Override
@@ -76,6 +84,11 @@ public class ClienteServiceImpl implements ClienteService {
             CrearClienteRequest request
     ) {
 
+        String telefonoNormalizado =
+                phoneNumberService.normalizarTelefono(
+                        request.getTelefono()
+                );
+
         Cliente cliente = new Cliente();
 
         cliente.setUsuario(usuario);
@@ -89,7 +102,7 @@ public class ClienteServiceImpl implements ClienteService {
         );
 
         cliente.setTelefono(
-                limpiar(request.getTelefono())
+                telefonoNormalizado
         );
 
         cliente.setEmail(
@@ -136,6 +149,12 @@ public class ClienteServiceImpl implements ClienteService {
                         usuario
                 );
 
+        String telefonoNormalizado =
+                phoneNumberService.normalizarTelefonoActualizado(
+                        request.getTelefono(),
+                        cliente.getTelefono()
+                );
+
         cliente.setNombre(
                 limpiar(request.getNombre())
         );
@@ -145,7 +164,7 @@ public class ClienteServiceImpl implements ClienteService {
         );
 
         cliente.setTelefono(
-                limpiar(request.getTelefono())
+                telefonoNormalizado
         );
 
         cliente.setEmail(
@@ -173,7 +192,7 @@ public class ClienteServiceImpl implements ClienteService {
         );
 
         Cliente guardado =
-                clienteRepository.save(cliente);
+                clienteRepository.saveAndFlush(cliente);
 
         return ClienteMapper.toResponse(guardado);
     }
@@ -209,10 +228,7 @@ public class ClienteServiceImpl implements ClienteService {
                         usuario
                 );
 
-        // Si ya está activo, devolvemos el cliente
-        // sin realizar modificaciones innecesarias.
-
-        if (Boolean.TRUE.equals(cliente.isActivo())) {
+        if (cliente.isActivo()) {
 
             return ClienteMapper.toResponse(cliente);
         }
@@ -251,6 +267,7 @@ public class ClienteServiceImpl implements ClienteService {
     private String limpiarOpcional(String valor) {
 
         if (valor == null || valor.isBlank()) {
+
             return null;
         }
 
